@@ -40,7 +40,8 @@ CropBlackBars/
 │   └── src/
 │       └── main/
 │           └── java/com/example/myapplication/
-│               ├── MainActivity.kt      # 主界面逻辑，包含 Compose UI 和图片获取
+│               ├── MainActivity
+.kt      # 主界面逻辑，包含 Compose UI 和图片获取
 │               ├── ImageProcessor.kt   # 核心算法：黑边识别与图片裁剪逻辑
 │               └── ui/theme/           # 主题配置：颜色 (Color.kt)、字体 (Type.kt) 等
 ├── build.gradle.kts                    # 项目构建配置
