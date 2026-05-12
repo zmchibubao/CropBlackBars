@@ -168,7 +168,7 @@ fun MainScreen() {
             TopAppBar(
                 title = {
                     Text(
-                        text = "✨ 截图去黑边",
+                        text = "✨ 再见黑边",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = AnimePink
