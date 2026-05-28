@@ -233,7 +233,9 @@ fun MainScreen() {
                             onClick = {
                                 coroutineScope.launch {
                                     isProcessing = true
-                                    val processedUris = ImageProcessor.processImages(context, selectedImageUris.toList())
+                                    // 确保处理顺序是选中的顺序
+                                    val urisToProcess = selectedImageUris.toList()
+                                    val processedUris = ImageProcessor.processImages(context, urisToProcess)
                                     isProcessing = false
 
                                     if (deleteOriginal && processedUris.isNotEmpty()) {
