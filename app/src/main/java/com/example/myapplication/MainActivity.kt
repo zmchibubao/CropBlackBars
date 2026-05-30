@@ -96,7 +96,7 @@ fun MainScreen() {
     val haptic = LocalHapticFeedback.current
 
     var allImages by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
-    var selectedImageUris by remember { mutableStateOf<Set<android.net.Uri>>(emptySet()) }
+    var selectedImageUris by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
     var isProcessing by remember { mutableStateOf(false) }
     var showGallery by remember { mutableStateOf(false) }
     var deleteOriginal by remember { mutableStateOf(true) }
@@ -158,7 +158,7 @@ fun MainScreen() {
             Toast.makeText(context, "🎉 原图已删除！", Toast.LENGTH_SHORT).show()
             coroutineScope.launch {
                 allImages = fetchAllImages(context)
-                selectedImageUris = emptySet()
+                selectedImageUris = emptyList()
             }
         }
     }
@@ -249,16 +249,16 @@ fun MainScreen() {
                                                 }
                                                 Toast.makeText(context, "🎉 处理并删除完成！", Toast.LENGTH_SHORT).show()
                                                 allImages = fetchAllImages(context)
-                                                selectedImageUris = emptySet()
+                                                selectedImageUris = emptyList()
                                             }
                                         } catch (e: Exception) {
                                             e.printStackTrace()
                                             Toast.makeText(context, "删除原图失败", Toast.LENGTH_SHORT).show()
-                                            selectedImageUris = emptySet()
+                                            selectedImageUris = emptyList()
                                         }
                                     } else {
                                         Toast.makeText(context, "🎉 处理完成！", Toast.LENGTH_SHORT).show()
-                                        selectedImageUris = emptySet()
+                                        selectedImageUris = emptyList()
                                     }
                                 }
                             },
@@ -328,7 +328,7 @@ fun MainScreen() {
                                 onDragEnd = {
                                     val newUris = dragSelectedIndices
                                         .mapNotNull { allImages.getOrNull(it) }
-                                        .toSet()
+                                        .filter { it !in selectedImageUris }
                                     selectedImageUris = selectedImageUris + newUris
                                     isDragSelecting = false
                                     autoScrollSpeed = 0f

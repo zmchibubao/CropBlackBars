@@ -16,12 +16,18 @@ object ImageProcessor {
     // 返回成功处理且原图不是纯黑的 uri 列表
     suspend fun processImages(context: Context, uris: List<Uri>): List<Uri> {
         val processedUris = mutableListOf<Uri>()
-        // 按照用户选择的顺序，给文件名加上序号前缀，确保相册排序不乱
+        // 核心修复：为了让照片在相册（通常按时间倒序排列）中顺序跟勾选顺序一致，
+        // 我们需要让【先勾选】的照片拥有【更晚】的时间戳。
+        // 所以我们【倒着】遍历用户勾选的列表，每处理一张，时间戳稍微增加一点。
         val baseTimestamp = System.currentTimeMillis()
         
         withContext(Dispatchers.IO) {
-            // 倒序处理，这样保存到相册时，最后处理的（用户最先选的）会在最上面
-            for ((index, uri) in uris.withIndex()) {
+            // uris 顺序是：[选的第一张, 选的第二张, ...]
+            // 我们希望相册显示顺序也是：选的第一张 (最上), 选的第二张 (次之), ...
+            // 因为相册一般是 DATE_ADDED DESC，所以“选的第一张”需要最大的时间戳。
+            
+            for (i in uris.indices.reversed()) {
+                val uri = uris[i]
                 try {
                     val inputStream = context.contentResolver.openInputStream(uri)
                     val originalBitmap = BitmapFactory.decodeStream(inputStream)
@@ -29,11 +35,9 @@ object ImageProcessor {
 
                     if (originalBitmap != null) {
                         val croppedBitmap = cropBlackBars(originalBitmap)
-                        // 如果检测到黑边，则保存裁切后的图片
                         if (croppedBitmap != originalBitmap) {
-                            // 使用 baseTimestamp + index 确保时间戳严格递增，防止保存顺序被打乱
-                            // 使用 PNG 格式以保证裁剪精度
-                            val fileName = "Cropped_${baseTimestamp + index}.png"
+                            // 给先选的图分配更大的 index 偏移，使其时间戳更晚，从而在相册排在前面
+                            val fileName = "Cropped_${baseTimestamp + i}.png"
                             saveBitmapToGallery(context, croppedBitmap, fileName)
                             processedUris.add(uri)
                         }
@@ -43,6 +47,7 @@ object ImageProcessor {
                 }
             }
         }
+        // 返回的 list 顺序不影响删除逻辑，只要包含所有需要删除的 uri 即可
         return processedUris
     }
 
